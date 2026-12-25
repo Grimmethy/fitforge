@@ -1,5 +1,6 @@
 """Enclosure settings schema for cad/<config>.enclosure.yaml files."""
 
+import math
 from dataclasses import dataclass, fields
 from typing import Any
 
@@ -12,7 +13,10 @@ def _as_number(name: str, value: Any) -> float:
     # bool is a subclass of int, so it must be rejected explicitly.
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a number, got {value!r}")
-    return float(value)
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"{name} must be a finite number, got {value!r}")
+    return number
 
 
 @dataclass
