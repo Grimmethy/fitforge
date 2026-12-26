@@ -84,6 +84,26 @@ class EnclosureSettingsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "clearance_mm"):
             load(path)
 
+    def test_nan_wall_thickness_rejected(self):
+        path = self._write("wall_thickness_mm: .nan\n")
+        with self.assertRaisesRegex(ValueError, "wall_thickness_mm"):
+            load(path)
+
+    def test_infinite_printer_bed_size_rejected(self):
+        path = self._write("printer_bed_size_mm: .inf\n")
+        with self.assertRaisesRegex(ValueError, "printer_bed_size_mm"):
+            load(path)
+
+    def test_nan_clearance_rejected(self):
+        path = self._write("clearance_mm: .nan\n")
+        with self.assertRaisesRegex(ValueError, "clearance_mm"):
+            load(path)
+
+    def test_nan_smoothing_factor_rejected(self):
+        path = self._write("smoothing_factor: .nan\n")
+        with self.assertRaisesRegex(ValueError, "smoothing_factor"):
+            load(path)
+
 
 if __name__ == "__main__":
     unittest.main()
