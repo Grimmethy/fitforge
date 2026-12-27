@@ -104,6 +104,11 @@ class EnclosureSettingsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "smoothing_factor"):
             load(path)
 
+    def test_huge_integer_clearance_rejected(self):
+        path = self._write("clearance_mm: " + "9" * 400 + "\n")
+        with self.assertRaisesRegex(ValueError, "clearance_mm"):
+            load(path)
+
 
 if __name__ == "__main__":
     unittest.main()
