@@ -104,6 +104,47 @@ class EnclosureSettingsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "smoothing_factor"):
             load(path)
 
+    def test_integer_bed_size_stored_as_float(self):
+        s = load(self._write("printer_bed_size_mm: 256\n"))
+        self.assertIsInstance(s.printer_bed_size_mm, float)
+        self.assertEqual(s.printer_bed_size_mm, 256.0)
+
+    def test_zero_wall_thickness_rejected(self):
+        path = self._write("wall_thickness_mm: 0\n")
+        with self.assertRaisesRegex(ValueError, "wall_thickness_mm"):
+            load(path)
+
+    def test_zero_and_negative_bed_size_rejected(self):
+        for text in ("printer_bed_size_mm: 0\n", "printer_bed_size_mm: -1\n"):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(ValueError, "printer_bed_size_mm"):
+                    load(self._write(text))
+
+    def test_negative_clearance_rejected(self):
+        path = self._write("clearance_mm: -0.5\n")
+        with self.assertRaisesRegex(ValueError, "clearance_mm"):
+            load(path)
+
+    def test_zero_clearance_loads(self):
+        s = load(self._write("clearance_mm: 0\n"))
+        self.assertEqual(s.clearance_mm, 0.0)
+
+    def test_smoothing_bounds_load(self):
+        for value in ("0", "1"):
+            with self.subTest(value=value):
+                s = load(self._write(f"smoothing_factor: {value}\n"))
+                self.assertEqual(s.smoothing_factor, float(value))
+
+    def test_boolean_smoothing_rejected(self):
+        path = self._write("smoothing_factor: true\n")
+        with self.assertRaisesRegex(ValueError, "smoothing_factor"):
+            load(path)
+
+    def test_non_string_material_rejected(self):
+        path = self._write("material: 3\n")
+        with self.assertRaisesRegex(ValueError, "material"):
+            load(path)
+
 
 if __name__ == "__main__":
     unittest.main()
