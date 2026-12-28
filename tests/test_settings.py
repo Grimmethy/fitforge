@@ -110,5 +110,53 @@ class EnclosureSettingsTest(unittest.TestCase):
             load(path)
 
 
+    def test_zero_wall_thickness_rejected(self):
+        path = self._write("wall_thickness_mm: 0\n")
+        with self.assertRaisesRegex(ValueError, "wall_thickness_mm"):
+            load(path)
+
+    def test_zero_clearance_accepted(self):
+        s = load(self._write("clearance_mm: 0\n"))
+        self.assertEqual(s.clearance_mm, 0.0)
+
+    def test_negative_clearance_rejected(self):
+        path = self._write("clearance_mm: -0.1\n")
+        with self.assertRaisesRegex(ValueError, "clearance_mm"):
+            load(path)
+
+    def test_smoothing_factor_bounds_accepted(self):
+        for value in (0.0, 1.0):
+            with self.subTest(value=value):
+                s = load(self._write("smoothing_factor: %s\n" % value))
+                self.assertEqual(s.smoothing_factor, value)
+
+    def test_negative_smoothing_factor_rejected(self):
+        path = self._write("smoothing_factor: -0.1\n")
+        with self.assertRaisesRegex(ValueError, "smoothing_factor"):
+            load(path)
+
+    def test_non_positive_printer_bed_rejected(self):
+        for value in ("0", "-5"):
+            with self.subTest(value=value):
+                path = self._write("printer_bed_size_mm: " + value + "\n")
+                with self.assertRaisesRegex(ValueError, "printer_bed_size_mm"):
+                    load(path)
+
+    def test_non_numeric_printer_bed_rejected(self):
+        path = self._write("printer_bed_size_mm: big\n")
+        with self.assertRaisesRegex(ValueError, "printer_bed_size_mm"):
+            load(path)
+
+    def test_non_numeric_smoothing_factor_rejected(self):
+        path = self._write("smoothing_factor: big\n")
+        with self.assertRaisesRegex(ValueError, "smoothing_factor"):
+            load(path)
+
+    def test_non_string_material_rejected(self):
+        path = self._write("material: 5\n")
+        with self.assertRaisesRegex(ValueError, "material"):
+            load(path)
+
+
 if __name__ == "__main__":
     unittest.main()
